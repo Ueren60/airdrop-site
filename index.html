@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html>
+<html lang="tr">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>AirDrop Portal</title>
 
   <style>
-    body {
+    body{
       background:#0f0f0f;
       color:white;
       font-family:Arial, sans-serif;
@@ -15,35 +16,52 @@
       height:100vh;
       margin:0;
     }
-    .box { text-align:center; max-width: 520px; padding: 20px; }
-    button {
+    .box{
+      text-align:center;
+      max-width:520px;
+      padding:20px;
+    }
+
+    .btn{
+      display:inline-block;
       padding:15px 30px;
       font-size:18px;
       border:none;
       border-radius:10px;
-      background:#4CAF50;
       color:white;
       cursor:pointer;
-      width: 220px;
+      width:220px;
+      text-decoration:none; /* a etiketi için */
+      line-height:1;
     }
-    button:hover { filter: brightness(1.05); }
-    .btn-telegram { background:#229ED9; }
-    #walletAddress {
+    .btn:hover{ filter:brightness(1.05); }
+
+    .btn-connect{ background:#4CAF50; }
+    .btn-telegram{ background:#229ED9; }
+    .btn-x{ background:#111; border:1px solid #333; }
+
+    #walletAddress{
       margin-top:14px;
       font-size:14px;
       color:#00ff99;
       word-break:break-all;
     }
-    #tgDone {
+
+    .taskDone{
       margin-top:12px;
       font-size:14px;
       color:#9ad6ff;
+      min-height:18px;
     }
-    .note {
-      margin-top: 14px;
-      font-size: 12px;
-      opacity: 0.8;
-      line-height: 1.4;
+
+    .spacer-18{ height:18px; }
+    .spacer-12{ height:12px; }
+
+    .note{
+      margin-top:14px;
+      font-size:12px;
+      opacity:0.8;
+      line-height:1.4;
     }
   </style>
 </head>
@@ -51,24 +69,40 @@
 <body>
   <div class="box">
     <h1>AirDrop Portal</h1>
-    <p>Connect your wallet, then join our Telegram.</p>
+    <p>Connect your wallet, then join our Telegram and follow on X.</p>
 
-    <button id="btnConnect" onclick="connectWallet()">Connect Wallet</button>
+    <button class="btn btn-connect" id="btnConnect" type="button" onclick="connectWallet()">
+      Connect Wallet
+    </button>
     <div id="walletAddress"></div>
 
-    <div style="height:18px;"></div>
+    <div class="spacer-18"></div>
 
     <a
+      class="btn btn-telegram"
       id="telegramLink"
       href="https://t.me/+rsQgB-Gte5szOGJk"
       target="_blank"
       rel="noopener"
       onclick="markTelegramDone()"
     >
-      <button class="btn-telegram" type="button">Join Telegram</button>
+      Join Telegram
     </a>
+    <div id="tgDone" class="taskDone"></div>
 
-    <div id="tgDone"></div>
+    <div class="spacer-12"></div>
+
+    <a
+      class="btn btn-x"
+      id="xLink"
+      href="https://x.com/air_drop80440?s=21"
+      target="_blank"
+      rel="noopener"
+      onclick="markXDone()"
+    >
+      Follow on X
+    </a>
+    <div id="xDone" class="taskDone"></div>
 
     <div class="note">
       Not: Safari’da cüzdan algılanmaz. MetaMask uygulaması içindeki Browser’dan açınca çalışır.
@@ -91,16 +125,34 @@
       }
     }
 
-    // --- Telegram Task (MVP: click-based completion) ---
-    function markTelegramDone() {
-      localStorage.setItem("telegram_joined", "1");
-      document.getElementById("tgDone").innerText = "Telegram task: marked as done ✅";
+    // --- Helpers ---
+    function setDone(key, elId, text) {
+      localStorage.setItem(key, "1");
+      const el = document.getElementById(elId);
+      if (el) el.innerText = text;
     }
 
-    window.addEventListener("load", () => {
-      if (localStorage.getItem("telegram_joined") === "1") {
-        document.getElementById("tgDone").innerText = "Telegram task: marked as done ✅";
+    function restoreDone(key, elId, text) {
+      if (localStorage.getItem(key) === "1") {
+        const el = document.getElementById(elId);
+        if (el) el.innerText = text;
       }
+    }
+
+    // --- Telegram Task (MVP: click-based completion) ---
+    function markTelegramDone() {
+      setDone("telegram_joined", "tgDone", "Telegram task: marked as done ✅");
+    }
+
+    // --- X Task (MVP: click-based completion) ---
+    function markXDone() {
+      setDone("x_followed", "xDone", "X task: marked as done ✅");
+    }
+
+    // Restore task status on load (tek event listener)
+    window.addEventListener("load", () => {
+      restoreDone("telegram_joined", "tgDone", "Telegram task: marked as done ✅");
+      restoreDone("x_followed", "xDone", "X task: marked as done ✅");
     });
   </script>
 </body>
