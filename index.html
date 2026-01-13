@@ -1,70 +1,107 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="UTF-8">
-<title>AirDrop Portal</title>
+  <meta charset="UTF-8" />
+  <title>AirDrop Portal</title>
 
-<script src="https://cdn.jsdelivr.net/npm/web3@latest/dist/web3.min.js"></script>
-
-<style>
-body {
-    background:#0f0f0f;
-    color:white;
-    font-family:Arial, sans-serif;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    height:100vh;
-    margin:0;
-}
-.box {
-    text-align:center;
-}
-button {
-    padding:15px 30px;
-    font-size:18px;
-    border:none;
-    border-radius:8px;
-    background:#4CAF50;
-    color:white;
-    cursor:pointer;
-}
-button:hover {
-    background:#45a049;
-}
-#walletAddress {
-    margin-top:15px;
-    font-size:14px;
-    color:#00ff99;
-    word-break:break-all;
-}
-</style>
+  <style>
+    body {
+      background:#0f0f0f;
+      color:white;
+      font-family:Arial, sans-serif;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+      margin:0;
+    }
+    .box { text-align:center; max-width: 520px; padding: 20px; }
+    button {
+      padding:15px 30px;
+      font-size:18px;
+      border:none;
+      border-radius:10px;
+      background:#4CAF50;
+      color:white;
+      cursor:pointer;
+      width: 220px;
+    }
+    button:hover { filter: brightness(1.05); }
+    .btn-telegram { background:#229ED9; }
+    #walletAddress {
+      margin-top:14px;
+      font-size:14px;
+      color:#00ff99;
+      word-break:break-all;
+    }
+    #tgDone {
+      margin-top:12px;
+      font-size:14px;
+      color:#9ad6ff;
+    }
+    .note {
+      margin-top: 14px;
+      font-size: 12px;
+      opacity: 0.8;
+      line-height: 1.4;
+    }
+  </style>
 </head>
 
 <body>
-<div class="box">
+  <div class="box">
     <h1>AirDrop Portal</h1>
-    <p>Connect your wallet to join the AirDrop.</p>
-    <button onclick="connectWallet()">Connect Wallet</button>
+    <p>Connect your wallet, then join our Telegram.</p>
+
+    <button id="btnConnect" onclick="connectWallet()">Connect Wallet</button>
     <div id="walletAddress"></div>
-</div>
 
-<script>
-async function connectWallet() {
-    if (window.ethereum) {
-        try {
-            const accounts = await ethereum.request({ method: 'eth_requestAccounts' });
-            const wallet = accounts[0];
-            document.getElementById("walletAddress").innerText =
-                "Connected Wallet: " + wallet;
-        } catch (error) {
-            alert("Connection rejected");
-        }
-    } else {
-        alert("No Web3 wallet detected. Please install MetaMask.");
+    <div style="height:18px;"></div>
+
+    <a
+      id="telegramLink"
+      href="https://t.me/+rsQgB-Gte5szOGJk"
+      target="_blank"
+      rel="noopener"
+      onclick="markTelegramDone()"
+    >
+      <button class="btn-telegram" type="button">Join Telegram</button>
+    </a>
+
+    <div id="tgDone"></div>
+
+    <div class="note">
+      Not: Safari’da cüzdan algılanmaz. MetaMask uygulaması içindeki Browser’dan açınca çalışır.
+    </div>
+  </div>
+
+  <script>
+    // --- Wallet Connect (MetaMask / injected provider) ---
+    async function connectWallet() {
+      if (!window.ethereum) {
+        alert("No Web3 wallet detected. Please open this site inside MetaMask (Browser).");
+        return;
+      }
+      try {
+        const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+        const wallet = accounts[0];
+        document.getElementById("walletAddress").innerText = "Connected Wallet: " + wallet;
+      } catch (e) {
+        alert("Connection rejected");
+      }
     }
-}
-</script>
 
+    // --- Telegram Task (MVP: click-based completion) ---
+    function markTelegramDone() {
+      localStorage.setItem("telegram_joined", "1");
+      document.getElementById("tgDone").innerText = "Telegram task: marked as done ✅";
+    }
+
+    window.addEventListener("load", () => {
+      if (localStorage.getItem("telegram_joined") === "1") {
+        document.getElementById("tgDone").innerText = "Telegram task: marked as done ✅";
+      }
+    });
+  </script>
 </body>
 </html>
