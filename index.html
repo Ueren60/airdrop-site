@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <title>AirDrop Portal</title>
+
+<script src="https://cdn.jsdelivr.net/npm/web3@latest/dist/web3.min.js"></script>
+
 <style>
 body {
     background:#0f0f0f;
@@ -14,7 +17,9 @@ body {
     height:100vh;
     margin:0;
 }
-.box { text-align:center; }
+.box {
+    text-align:center;
+}
 button {
     padding:15px 30px;
     font-size:18px;
@@ -22,14 +27,44 @@ button {
     border-radius:8px;
     background:#4CAF50;
     color:white;
+    cursor:pointer;
+}
+button:hover {
+    background:#45a049;
+}
+#walletAddress {
+    margin-top:15px;
+    font-size:14px;
+    color:#00ff99;
+    word-break:break-all;
 }
 </style>
 </head>
+
 <body>
 <div class="box">
-<h1>Welcome to Our AirDrop</h1>
-<p>Claim coming soon.</p>
-<button>Connect Wallet</button>
+    <h1>AirDrop Portal</h1>
+    <p>Connect your wallet to join the AirDrop.</p>
+    <button onclick="connectWallet()">Connect Wallet</button>
+    <div id="walletAddress"></div>
 </div>
+
+<script>
+async function connectWallet() {
+    if (window.ethereum) {
+        try {
+            const accounts = await ethereum.request({ method: 'eth_requestAccounts' });
+            const wallet = accounts[0];
+            document.getElementById("walletAddress").innerText =
+                "Connected Wallet: " + wallet;
+        } catch (error) {
+            alert("Connection rejected");
+        }
+    } else {
+        alert("No Web3 wallet detected. Please install MetaMask.");
+    }
+}
+</script>
+
 </body>
 </html>
